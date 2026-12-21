@@ -33,7 +33,7 @@
         </td>
     </tr>
 </table>
-<p style="font-size: 12px; color: #6b7280;">Seus produtos ficam disponíveis em <a href="https://mundodream.com.br/console/dashboard">sua área de membros</a>, na aba "Meus Produtos".</p>
+<p style="font-size: 12px; color: #6b7280;">Seus produtos ficam disponíveis em <a href="https://ingressos.dreamfest.com.br/console/dashboard">sua área de membros</a>, na aba "Meus Produtos".</p>
 <?php endif; ?>
 
     <hr>

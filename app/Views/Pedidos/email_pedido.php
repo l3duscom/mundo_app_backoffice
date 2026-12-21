@@ -13,7 +13,7 @@
     <hr>
 </p>
 <hr>
-<p><strong>Acesse:</strong><a href="https://mundodream.com.br/console/dashboard"> sua área de membros</a> com o email <?= $cliente->email ?> para ter acesso ao seu pedido!</p>
+<p><strong>Acesse:</strong><a href="https://ingressos.dreamfest.com.br/console/dashboard"> sua área de membros</a> com o email <?= $cliente->email ?> para ter acesso ao seu pedido!</p>
 
 <?php if (!empty($orderBumps)): ?>
 <hr>
@@ -45,7 +45,7 @@
         </td>
     </tr>
 </table>
-<p style="font-size: 12px; color: #6b7280;">Seus produtos ficam disponíveis em <a href="https://mundodream.com.br/console/dashboard">sua área de membros</a>, na aba "Meus Produtos" após a confirmação do pagamento.</p>
+<p style="font-size: 12px; color: #6b7280;">Seus produtos ficam disponíveis em <a href="https://ingressos.dreamfest.com.br/console/dashboard">sua área de membros</a>, na aba "Meus Produtos" após a confirmação do pagamento.</p>
 <?php endif; ?>
 
 <hr>

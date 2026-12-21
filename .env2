@@ -27,7 +27,7 @@ LICENCED = 'Mundo Dream'
 # APP
 #--------------------------------------------------------------------
 
-app.baseURL = 'https://mundodream.com.br/'
+app.baseURL = 'https://ingressos.dreamfest.com.br/'
 # app.forceGlobalSecureRequests = false
 
 # app.sessionDriver = 'CodeIgniter\Session\Handlers\FileHandler'

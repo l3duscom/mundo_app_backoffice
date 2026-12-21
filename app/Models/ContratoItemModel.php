@@ -53,6 +53,57 @@ class ContratoItemModel extends Model
     ];
 
     /**
+     * Cria um item de contrato a partir de dados crus (como vêm do formulário).
+     * Faz a limpeza do valor unitário e o cálculo do valor total.
+     * NÃO atualiza os totais do contrato pai — o chamador decide quando fazer
+     * isso (permite inserir vários itens e recalcular uma única vez).
+     *
+     * @param array $dados ['contrato_id','tipo_item','descricao','localizacao',
+     *                       'metragem','quantidade','valor_unitario','valor_desconto','observacoes']
+     * @return array ['ok' => bool, 'id' => int|null, 'erros' => array]
+     */
+    public function criarItem(array $dados): array
+    {
+        $valorUnitario = $this->limparValorMonetario((string)($dados['valor_unitario'] ?? '0'));
+        $quantidade    = (int)($dados['quantidade'] ?? 1);
+        // O valor_desconto já chega calculado (float) do frontend
+        $valorDesconto = (float)($dados['valor_desconto'] ?? 0);
+
+        $valorTotal = ($quantidade * $valorUnitario) - $valorDesconto;
+
+        $item = new \App\Entities\ContratoItem([
+            'contrato_id'    => $dados['contrato_id'] ?? null,
+            'tipo_item'      => $dados['tipo_item'] ?? null,
+            'descricao'      => $dados['descricao'] ?? null,
+            'localizacao'    => $dados['localizacao'] ?? null,
+            'metragem'       => $dados['metragem'] ?? null,
+            'quantidade'     => $quantidade,
+            'valor_unitario' => $valorUnitario,
+            'valor_desconto' => $valorDesconto,
+            'valor_total'    => $valorTotal,
+            'observacoes'    => $dados['observacoes'] ?? null,
+        ]);
+
+        if ($this->save($item)) {
+            return ['ok' => true, 'id' => $this->getInsertID(), 'erros' => []];
+        }
+
+        return ['ok' => false, 'id' => null, 'erros' => $this->errors()];
+    }
+
+    /**
+     * Converte um valor monetário no formato brasileiro (R$ 1.234,56) em float.
+     */
+    public function limparValorMonetario(string $valor): float
+    {
+        $valor = preg_replace('/[R$\s]/', '', $valor);
+        $valor = str_replace('.', '', $valor);
+        $valor = str_replace(',', '.', $valor);
+
+        return (float)$valor;
+    }
+
+    /**
      * Busca itens por contrato
      *
      * @param int $contratoId

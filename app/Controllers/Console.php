@@ -189,7 +189,7 @@ class Console extends BaseController
 		}
 
 		// ========== USUÁRIO NÃO-PARCEIRO ==========
-		return redirect()->to('https://mundodream.com.br');
+		return redirect()->to('https://ingressos.dreamfest.com.br');
 	}
 
 	/**

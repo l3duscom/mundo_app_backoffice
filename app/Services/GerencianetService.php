@@ -67,7 +67,7 @@ class GerencianetService
             $post['item']
         ];
 
-        $metadata = array('notification_url' => 'https://mundodream.com.br/cron.php');
+        $metadata = array('notification_url' => 'https://ingressos.dreamfest.com.br/cron.php');
 
         $cpf = trim($post['cpf']);
         $cpf = str_replace(".", "", $cpf);
@@ -129,7 +129,7 @@ class GerencianetService
             $post['item']
         ];
 
-        $metadata = array('notification_url' => 'https://mundodream.com.br/cron.php');
+        $metadata = array('notification_url' => 'https://ingressos.dreamfest.com.br/cron.php');
 
         $cpf = trim($post['cpf']);
         $cpf = str_replace(".", "", $cpf);

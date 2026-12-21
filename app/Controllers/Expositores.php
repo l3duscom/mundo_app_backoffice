@@ -157,6 +157,20 @@ class Expositores extends BaseController
                 // Envia dados de acesso ao expositor
                 $this->enviaEmailCriacaoExpositorAcesso($expositor);
 
+                // Cria o cliente no Asaas antecipadamente (não bloqueia o cadastro)
+                try {
+                    $asaasService = new \App\Services\AsaasService();
+                    $resCustomer = $asaasService->garantirCustomerExpositor($expositor);
+                    if ($resCustomer['ok'] && !empty($resCustomer['criado'])) {
+                        $expositor->asaas_customer_id = $resCustomer['customer_id'];
+                        $this->expositorModel->save($expositor);
+                    } elseif (!$resCustomer['ok']) {
+                        log_message('info', 'Expositor ' . $expositor->id . ': cliente Asaas não criado no cadastro - ' . $resCustomer['erro']);
+                    }
+                } catch (\Throwable $e) {
+                    log_message('error', 'Erro ao criar cliente Asaas no cadastro do expositor ' . $expositor->id . ': ' . $e->getMessage());
+                }
+
                 $btnCriar = anchor("expositores/criar", 'Cadastrar novo expositor', ['class' => 'btn btn-danger mt-2']);
 
                 session()->setFlashdata('sucesso', "Dados salvos com sucesso!<br><br>Importante: informe ao expositor os dados de acesso ao sistema: <p>E-mail: $expositor->email <p><p>Senha inicial: 123456</p> Esses mesmos dados foram enviados para o e-mail do expositor.<br> $btnCriar");

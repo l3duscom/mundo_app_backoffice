@@ -59,7 +59,7 @@ COALESCE(e.cep, c.cep) as cep
 
 ### **Passo 1: Acessar a Funcionalidade**
 
-1. Acesse: **https://mundodream.com.br/pedidos/gerenciar**
+1. Acesse: **https://ingressos.dreamfest.com.br/pedidos/gerenciar**
 2. Selecione o evento desejado
 3. Clique na aba **"📦 Exportar Envios"**
 

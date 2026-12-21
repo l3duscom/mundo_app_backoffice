@@ -239,12 +239,16 @@ $routes->group('contratodocumentos', function ($routes) {
     $routes->get('editar/(:num)', 'ContratoDocumentos::editar/$1');
     $routes->post('salvar', 'ContratoDocumentos::salvar');
     $routes->post('enviarparaassinatura', 'ContratoDocumentos::enviarParaAssinatura');
+    $routes->post('reenviar', 'ContratoDocumentos::reenviar');
     $routes->post('confirmar', 'ContratoDocumentos::confirmar');
     $routes->post('cancelar', 'ContratoDocumentos::cancelar');
     
     // Assinatura pública (expositor)
     $routes->get('assinar/(:any)', 'ContratoDocumentos::assinar/$1');
     $routes->post('processarassinatura', 'ContratoDocumentos::processarAssinatura');
+
+    // Painel público do expositor (contrato + parcelas + pagamento)
+    $routes->get('painel/(:any)', 'ContratoDocumentos::painel/$1');
     
     // Modelos de documento
     $routes->get('modelos', 'ContratoDocumentos::modelos');
@@ -322,6 +326,7 @@ $routes->group('relatorios', function ($routes) {
 $routes->get('api/checkout/obrigado', 'Api\Checkout::obrigado');
 $routes->post('api/checkout/notify', 'Api\Checkout::notify');
 $routes->post('notify', 'Api\Checkout::notify'); // Rota alternativa para o ASAAS
+$routes->match(['get', 'post'], 'cron/lembretes-parcelas', 'Cron::lembretesParcelas'); // Lembretes de cobrança (agendar 1x/dia)
 $routes->post('webhook/backoffice', 'Webhook::backoffice'); // Rota webhook específica
 $routes->post('api/acessos/check', 'Api\Acessos::check');
 $routes->post('api/acessos/salavip', 'Api\Acessos::checkSalaVip');

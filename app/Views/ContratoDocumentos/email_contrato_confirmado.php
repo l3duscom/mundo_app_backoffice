@@ -39,6 +39,25 @@
         </table>
     </div>
 
+    <?php if (!empty($documento->hash_assinatura)): ?>
+    <div style="text-align: center; margin: 25px 0;">
+        <a href="<?php echo site_url('contratodocumentos/painel/' . $documento->hash_assinatura); ?>" style="background-color: #6f42c1; color: #fff; padding: 12px 28px; text-decoration: none; border-radius: 6px; display: inline-block; font-weight: bold;">
+            Acessar meu painel
+        </a>
+        <p style="color: #6c757d; font-size: 13px; margin-top: 8px;">Veja seu contrato, parcelas e pagamentos num só lugar.</p>
+    </div>
+    <?php endif; ?>
+
+    <?php if (!empty($contrato->asaas_invoice_url)): ?>
+    <div style="background-color: #fff3cd; border: 1px solid #ffecb5; border-radius: 10px; padding: 20px; margin: 25px 0; text-align: center;">
+        <h3 style="margin-top: 0; color: #664d03;">💳 Pagamento</h3>
+        <p style="color: #664d03;">Você já pode realizar o pagamento do seu contrato:</p>
+        <a href="<?php echo esc($contrato->asaas_invoice_url); ?>" style="background-color: #198754; color: #fff; padding: 12px 28px; text-decoration: none; border-radius: 6px; display: inline-block; font-weight: bold;">
+            Pagar agora
+        </a>
+    </div>
+    <?php endif; ?>
+
     <div style="background-color: #cff4fc; border: 1px solid #9eeaf9; border-radius: 10px; padding: 20px; margin: 25px 0;">
         <h3 style="margin-top: 0; color: #055160;">📌 Próximos Passos</h3>
         <p style="margin-bottom: 0; color: #055160;">
@@ -54,7 +73,7 @@
         <h3 style="margin-top: 0; color: #333;">📧 Dúvidas?</h3>
         <p style="margin-bottom: 0;">
             Se tiver qualquer dúvida ou precisar de mais informações, entre em contato conosco pelo email 
-            <a href="mailto:relacionamento@mundodream.com.br" style="color: #0d6efd;">relacionamento@mundodream.com.br</a>
+            <a href="mailto:relacionamento@dreamfest.com.br" style="color: #0d6efd;">relacionamento@dreamfest.com.br</a>
         </p>
     </div>
 
@@ -69,7 +88,7 @@
     <p style="font-size: 12px; color: #6c757d; text-align: center;">
         Este é um email automático do sistema de gestão de contratos.<br>
         Por favor, não responda diretamente a este email.<br>
-        Para contato, utilize: <a href="mailto:relacionamento@mundodream.com.br">relacionamento@mundodream.com.br</a>
+        Para contato, utilize: <a href="mailto:relacionamento@dreamfest.com.br">relacionamento@dreamfest.com.br</a>
     </p>
 
 </body>

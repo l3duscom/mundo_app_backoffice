@@ -96,41 +96,21 @@ class ContratoItens extends BaseController
                 return $this->response->setJSON($retorno);
             }
 
-            // Limpar valores monetários
-            $valorUnitario = $this->limparValorMonetario($post['valor_unitario'] ?? '0');
-            $quantidade = (int)($post['quantidade'] ?? 1);
-            
-            // O valor_desconto já vem calculado do JavaScript (não precisa limpar formatação)
-            $valorDesconto = (float)($post['valor_desconto'] ?? 0);
+            // Cria o item usando a lógica compartilhada do model
+            $resultado = $this->contratoItemModel->criarItem($post);
 
-            // Calcular valor total
-            $valorTotal = ($quantidade * $valorUnitario) - $valorDesconto;
-
-            $item = new ContratoItem([
-                'contrato_id'    => $post['contrato_id'],
-                'tipo_item'      => $post['tipo_item'],
-                'descricao'      => $post['descricao'] ?? null,
-                'localizacao'    => $post['localizacao'] ?? null,
-                'metragem'       => $post['metragem'] ?? null,
-                'quantidade'     => $quantidade,
-                'valor_unitario' => $valorUnitario,
-                'valor_desconto' => $valorDesconto,
-                'valor_total'    => $valorTotal,
-                'observacoes'    => $post['observacoes'] ?? null,
-            ]);
-
-            if ($this->contratoItemModel->save($item)) {
+            if ($resultado['ok']) {
                 // Atualiza totais do contrato
                 $this->contratoItemModel->atualizaTotaisContrato($post['contrato_id']);
 
                 $retorno['sucesso'] = 'Item adicionado com sucesso!';
-                $retorno['id'] = $this->contratoItemModel->getInsertID();
+                $retorno['id'] = $resultado['id'];
 
                 return $this->response->setJSON($retorno);
             }
 
             $retorno['erro'] = 'Erro ao adicionar item';
-            $retorno['erros_model'] = $this->contratoItemModel->errors();
+            $retorno['erros_model'] = $resultado['erros'];
 
             return $this->response->setJSON($retorno);
 

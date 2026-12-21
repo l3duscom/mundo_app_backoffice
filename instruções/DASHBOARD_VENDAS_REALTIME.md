@@ -48,7 +48,7 @@ app/Config/
 
 ### **URL**
 ```
-https://mundodream.com.br/dashboard-vendas
+https://ingressos.dreamfest.com.br/dashboard-vendas
 ```
 
 ### **Permissão Necessária**
@@ -209,7 +209,7 @@ WHERE usuario_id = [SEU_ID];
 
 ### **2. Testar API diretamente**
 ```bash
-curl "https://mundodream.com.br/dashboard-vendas/get-dados?evento_id=17&periodo=30"
+curl "https://ingressos.dreamfest.com.br/dashboard-vendas/get-dados?evento_id=17&periodo=30"
 ```
 
 ### **3. Verificar dados**

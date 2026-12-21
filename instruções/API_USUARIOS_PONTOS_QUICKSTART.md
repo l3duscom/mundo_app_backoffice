@@ -51,7 +51,7 @@ if (resultado.success) {
 ### cURL
 ```bash
 # Retirar 100 pontos
-curl -X POST https://mundodream.com.br/api/usuarios/retirar-pontos \
+curl -X POST https://ingressos.dreamfest.com.br/api/usuarios/retirar-pontos \
   -H "Authorization: Bearer SEU_TOKEN" \
   -H "Content-Type: application/json" \
   -d '{
@@ -222,7 +222,7 @@ GET /api/usuarios/saldo/123
 
 ## ✅ Pronto para Usar!
 
-**URL Base:** `https://mundodream.com.br/api/usuarios`
+**URL Base:** `https://ingressos.dreamfest.com.br/api/usuarios`
 
 **Rotas:**
 - `POST /retirar-pontos` - Retirar pontos (autenticado)

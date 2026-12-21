@@ -41,6 +41,13 @@ class ContratoDocumentos extends BaseController
         $documentos = $this->documentoModel->buscaPorContrato($contratoId);
         $modelos = $this->modeloModel->listaAtivos();
 
+        // Histórico de envios por documento (para exibir na timeline)
+        $envioModel = new \App\Models\ContratoDocumentoEnvioModel();
+        $enviosPorDocumento = [];
+        foreach ($documentos as $doc) {
+            $enviosPorDocumento[$doc->id] = $envioModel->buscaPorDocumento((int) $doc->id);
+        }
+
         $data = [
             'titulo' => 'Gerenciar Documentos - ' . esc($contrato->codigo ?? '#' . $contrato->id),
             'contrato' => $contrato,
@@ -48,6 +55,7 @@ class ContratoDocumentos extends BaseController
             'evento' => $evento,
             'documentos' => $documentos,
             'modelos' => $modelos,
+            'envios_por_documento' => $enviosPorDocumento,
         ];
 
         return view('ContratoDocumentos/gerenciar', $data);
@@ -252,55 +260,90 @@ class ContratoDocumentos extends BaseController
             return $this->response->setJSON($retorno);
         }
 
-        if ($documento->status !== 'rascunho') {
-            $retorno['erro'] = 'Apenas documentos em rascunho podem ser enviados para assinatura.';
+        // Delega para o service que centraliza geração/envio
+        $service = new \App\Services\ContratoDocumentoService();
+        $resultado = $service->enviarParaAssinatura($documento, null, null, $this->usuarioLogado()->id);
+
+        if (!$resultado['ok']) {
+            $retorno['erro'] = $resultado['erro'];
             return $this->response->setJSON($retorno);
         }
 
-        // Gera hash de assinatura
-        $documento->gerarHashAssinatura();
-        $documento->status = 'pendente_assinatura';
-        $documento->data_envio = date('Y-m-d H:i:s');
-
-        if ($this->documentoModel->save($documento)) {
-            // Busca dados do contrato e expositor para enviar o email
-            $contrato = $this->contratoModel->find($documento->contrato_id);
-            $expositor = $this->expositorModel->find($contrato->expositor_id);
-            $evento = $this->eventoModel->find($contrato->event_id);
-
-            // Envia email para o expositor
-            $this->enviaEmailAssinatura($documento, $contrato, $expositor, $evento);
-
-            $retorno['sucesso'] = 'Documento enviado para assinatura! Um email foi enviado para o expositor.';
-            $retorno['url_assinatura'] = $documento->getUrlAssinatura();
-            return $this->response->setJSON($retorno);
-        }
-
-        $retorno['erro'] = 'Erro ao enviar documento para assinatura.';
+        $retorno['sucesso'] = $resultado['email_enviado']
+            ? 'Documento enviado para assinatura! Um email foi enviado para o expositor.'
+            : 'Documento marcado como pendente de assinatura, mas o e-mail não pôde ser enviado. Reenvie pela tela de documentos.';
+        $retorno['url_assinatura'] = $resultado['url_assinatura'];
         return $this->response->setJSON($retorno);
     }
 
     /**
-     * Envia email para o expositor com o link de assinatura
+     * Reenvia o e-mail de assinatura de um documento pendente
      */
-    private function enviaEmailAssinatura($documento, $contrato, $expositor, $evento): void
+    public function reenviar()
     {
+        if (!$this->request->isAJAX()) {
+            return redirect()->back();
+        }
+
+        $retorno['token'] = csrf_hash();
+
+        $id = $this->request->getPost('id');
+
+        $service = new \App\Services\ContratoDocumentoService();
+        $resultado = $service->reenviar((int) $id, $this->usuarioLogado()->id);
+
+        if (!$resultado['ok']) {
+            $retorno['erro'] = $resultado['erro'];
+            return $this->response->setJSON($retorno);
+        }
+
+        $retorno['sucesso'] = $resultado['email_enviado']
+            ? 'Contrato reenviado ao expositor com sucesso!'
+            : 'Não foi possível reenviar o e-mail ao expositor. Tente novamente mais tarde.';
+        $retorno['url_assinatura'] = $resultado['url_assinatura'];
+        return $this->response->setJSON($retorno);
+    }
+
+    /**
+     * Painel público do expositor (por hash): mostra o contrato, itens,
+     * parcelas e o link de pagamento num só lugar.
+     */
+    public function painel(string $hash = null)
+    {
+        if (empty($hash)) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound("Link inválido");
+        }
+
+        $documento = $this->documentoModel->buscaPorHash($hash);
+
+        if (!$documento) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound("Documento não encontrado");
+        }
+
+        $contrato = $this->contratoModel->find($documento->contrato_id);
+
+        if (!$contrato) {
+            throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound("Contrato não encontrado");
+        }
+
+        $expositor = $this->expositorModel->find($contrato->expositor_id);
+        $evento = $this->eventoModel->find($contrato->event_id);
+
+        $itemModel = new \App\Models\ContratoItemModel();
+        $parcelaModel = new \App\Models\ContratoParcelaModel();
+
         $data = [
+            'titulo'    => 'Painel do Expositor',
             'documento' => $documento,
-            'contrato' => $contrato,
+            'contrato'  => $contrato,
             'expositor' => $expositor,
-            'evento' => $evento,
-            'url_assinatura' => $documento->getUrlAssinatura(),
+            'evento'    => $evento,
+            'itens'     => $itemModel->buscaPorContrato((int) $contrato->id),
+            'parcelas'  => $parcelaModel->buscaPorContrato((int) $contrato->id),
+            'totais'    => $parcelaModel->calculaTotais((int) $contrato->id),
         ];
 
-        $mensagem = view('ContratoDocumentos/email_assinatura', $data);
-
-        // Enviar via Resend
-        $this->resendService->enviarEmail(
-            $expositor->email,
-            'Seu contrato está pronto para assinatura - ' . esc($evento->nome ?? 'Evento'),
-            $mensagem
-        );
+        return view('ContratoDocumentos/painel_publico', $data);
     }
 
     /**
@@ -416,7 +459,7 @@ class ContratoDocumentos extends BaseController
 
         // Enviar via Resend para a equipe de relacionamento
         $this->resendService->enviarEmail(
-            'relacionamento@mundodream.com.br',
+            'relacionamento@dreamfest.com.br',
             '✅ Contrato Assinado - ' . esc($expositor->nome_fantasia ?? $expositor->razao_social ?? 'Expositor') . ' - ' . esc($contrato->codigo ?? '#' . $contrato->id),
             $mensagem
         );
@@ -487,7 +530,7 @@ class ContratoDocumentos extends BaseController
         // Enviar para o expositor e cópia para relacionamento
         $destinatarios = [
             $expositor->email,
-            'relacionamento@mundodream.com.br'
+            'relacionamento@dreamfest.com.br'
         ];
 
         $this->resendService->enviarEmailMultiplos(

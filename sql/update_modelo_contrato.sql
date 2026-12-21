@@ -61,7 +61,7 @@ Doravante denominada simplesmente "LOCATÁRIA" ou "EXPOSITORA".</p>
 
 <p><strong>Contatos:</strong><br>
 E-mail Comercial: comercial@mundodream.com.br<br>
-Site de Credenciamento/Cortesias: https://mundodream.com.br</p>
+Site de Credenciamento/Cortesias: https://ingressos.dreamfest.com.br</p>
 
 <h3 style="font-size: 14pt; border-bottom: 2px solid #333; padding-bottom: 5px; margin-top: 30px;">5. MONTAGEM E DESMONTAGEM</h3>
 

@@ -88,7 +88,7 @@ $nomeExp   = method_exists($expositor, 'getNomeExibicao') ? $expositor->getNomeE
     <div style="background-color: #f8f9fa; border-radius: 10px; padding: 16px; margin: 22px 0;">
         <p style="margin-bottom: 0;">
             Em caso de dúvidas, fale com a gente em
-            <a href="mailto:relacionamento@mundodream.com.br" style="color: #0d6efd;">relacionamento@mundodream.com.br</a>.
+            <a href="mailto:relacionamento@dreamfest.com.br" style="color: #0d6efd;">relacionamento@dreamfest.com.br</a>.
         </p>
     </div>
 

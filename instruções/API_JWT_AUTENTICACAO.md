@@ -51,7 +51,7 @@ Authorization: Bearer SEU_TOKEN_JWT_AQUI
 
 ### **Exemplo cURL:**
 ```bash
-curl -X POST https://mundodream.com.br/api/usuarios/retirar-pontos \
+curl -X POST https://ingressos.dreamfest.com.br/api/usuarios/retirar-pontos \
   -H "Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGc..." \
   -H "Content-Type: application/json" \
   -d '{
@@ -65,7 +65,7 @@ curl -X POST https://mundodream.com.br/api/usuarios/retirar-pontos \
 ```javascript
 const token = 'eyJ0eXAiOiJKV1QiLCJhbGc...'; // Token obtido no login
 
-const response = await fetch('https://mundodream.com.br/api/usuarios/retirar-pontos', {
+const response = await fetch('https://ingressos.dreamfest.com.br/api/usuarios/retirar-pontos', {
     method: 'POST',
     headers: {
         'Authorization': `Bearer ${token}`,
@@ -85,7 +85,7 @@ console.log(result);
 ### **Exemplo jQuery:**
 ```javascript
 $.ajax({
-    url: 'https://mundodream.com.br/api/usuarios/retirar-pontos',
+    url: 'https://ingressos.dreamfest.com.br/api/usuarios/retirar-pontos',
     type: 'POST',
     headers: {
         'Authorization': 'Bearer ' + token
@@ -208,7 +208,7 @@ eyJ0eXAiOiJKV1QiLCJhbGc.eyJ1c2VyX2lkIjoxMjM.SflKxwRJSMeKKF2QT4fwpM
 ### **Console do Navegador:**
 ```javascript
 // 1. Fazer login (ajuste a URL)
-const login = await fetch('https://mundodream.com.br/api/auth/login', {
+const login = await fetch('https://ingressos.dreamfest.com.br/api/auth/login', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({
@@ -223,7 +223,7 @@ console.log('Token:', login.token);
 const token = login.token;
 
 // 3. Testar retirada de pontos
-const resultado = await fetch('https://mundodream.com.br/api/usuarios/retirar-pontos', {
+const resultado = await fetch('https://ingressos.dreamfest.com.br/api/usuarios/retirar-pontos', {
     method: 'POST',
     headers: {
         'Authorization': `Bearer ${token}`,

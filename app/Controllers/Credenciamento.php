@@ -686,7 +686,7 @@ class Credenciamento extends BaseController
 
         $destinatarios = array_values(array_filter([
             $expositor->email ?? null,
-            'relacionamento@mundodream.com.br',
+            'relacionamento@dreamfest.com.br',
         ]));
 
         if (empty($destinatarios)) {

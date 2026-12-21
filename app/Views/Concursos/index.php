@@ -136,7 +136,7 @@
                                     <?php 
                                     // Gerar link de inscrição baseado no tipo
                                     // Usando mundodream.com.br ao invés do site_url padrão
-                                    $baseUrl = 'https://mundodream.com.br';
+                                    $baseUrl = 'https://ingressos.dreamfest.com.br';
                                     if ($concurso->tipo == 'kpop') {
                                         $linkInscricao = "{$baseUrl}/concursos/inscricao_kpop/{$concurso->id}";
                                     } elseif ($concurso->tipo == 'apresentacao_cosplay') {

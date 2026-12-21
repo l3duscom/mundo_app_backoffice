@@ -104,4 +104,37 @@ class Cron extends BaseController
             print_r($e->getMessage());
         }
     }
+
+    /**
+     * Dispara os lembretes de cobrança de parcelas de contrato.
+     * Deve ser agendado para rodar 1x por dia.
+     *
+     * Protegido por token opcional (env CRON_TOKEN): se configurado, exige
+     * ?token=... na requisição.
+     */
+    public function lembretesParcelas()
+    {
+        $tokenEsperado = env('CRON_TOKEN');
+        if (!empty($tokenEsperado)) {
+            $token = $this->request->getGet('token') ?? $this->request->getPost('token');
+            if ($token !== $tokenEsperado) {
+                return $this->response->setStatusCode(403)->setJSON(['error' => 'Token inválido']);
+            }
+        }
+
+        $service = new \App\Services\LembreteParcelaService();
+        $resultado = $service->processar();
+
+        $this->auditoriaModel->skipValidation(true)->protect(false)->insert([
+            'acao'      => 'Cron: lembretes de parcelas',
+            'descricao' => sprintf(
+                'Parcelas verificadas: %d | Lembretes enviados: %d | Falhas: %d',
+                $resultado['verificadas'],
+                $resultado['enviados'],
+                $resultado['falhas']
+            ),
+        ]);
+
+        return $this->response->setJSON($resultado);
+    }
 }

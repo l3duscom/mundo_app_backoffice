@@ -1,7 +1,7 @@
 <h3>Saudações <?php echo esc($cliente->nome); ?>!</h3>
 
 <p>Temos uma ótima notícia para você! Seu pagamento foi confirmado e os ingressos já estão disponíveis na opção "Meus Ingressos" na plataforma.</p>
-<p>Acesse <a href="https://mundodream.com.br/console/dashboard"><strong>sua área de membros</strong></a> para visualizar seus ingressos!
+<p>Acesse <a href="https://ingressos.dreamfest.com.br/console/dashboard"><strong>sua área de membros</strong></a> para visualizar seus ingressos!
 
 <p>Estamos muito felizes em contar com você no evento geek mais mágico do sul do Brasil!</p>
 
@@ -35,7 +35,7 @@
         </td>
     </tr>
 </table>
-<p style="font-size: 12px; color: #6b7280;">Seus produtos ficam disponíveis em <a href="https://mundodream.com.br/console/dashboard">sua área de membros</a>, na aba "Meus Produtos".</p>
+<p style="font-size: 12px; color: #6b7280;">Seus produtos ficam disponíveis em <a href="https://ingressos.dreamfest.com.br/console/dashboard">sua área de membros</a>, na aba "Meus Produtos".</p>
 <?php endif; ?>
 
 <hr>

@@ -632,21 +632,74 @@ class Contratos extends BaseController
         $post['quantidade_parcelas'] = $quantidadeParcelas > 0 ? $quantidadeParcelas : 1;
         $post['valor_parcela'] = 0;
 
+        // Itens enviados junto com o contrato (array) e opção de envio automático
+        $itens = $post['itens'] ?? [];
+        $enviarContrato = !empty($post['enviar_contrato']);
+        unset($post['itens'], $post['enviar_contrato']);
+
         $contrato = new Contrato($post);
 
-        if ($this->contratoModel->save($contrato)) {
-            $contratoId = $this->contratoModel->getInsertID();
-            $btnAddItens = anchor("contratos/exibir/$contratoId", 'Adicionar itens ao contrato', ['class' => 'btn btn-success mt-2']);
+        $contratoItemModel = new \App\Models\ContratoItemModel();
+        $db = \Config\Database::connect();
 
-            session()->setFlashdata('sucesso', "Contrato criado com sucesso!<br>Agora adicione os itens ao contrato.<br> $btnAddItens");
+        // Transação cobre contrato + itens (integridade do conjunto)
+        $db->transBegin();
 
-            $retorno['id'] = $contratoId;
-
+        // Salva o contrato
+        if (!$this->contratoModel->save($contrato)) {
+            $db->transRollback();
+            $retorno['erro'] = 'Por favor verifique os erros abaixo e tente novamente';
+            $retorno['erros_model'] = $this->contratoModel->errors();
             return $this->response->setJSON($retorno);
         }
 
-        $retorno['erro'] = 'Por favor verifique os erros abaixo e tente novamente';
-        $retorno['erros_model'] = $this->contratoModel->errors();
+        $contratoId = $this->contratoModel->getInsertID();
+
+        // Persiste os itens enviados junto
+        foreach ($itens as $item) {
+            if (empty($item['tipo_item']) && empty($item['valor_unitario'])) {
+                continue; // linha vazia
+            }
+            $item['contrato_id'] = $contratoId;
+            $resultadoItem = $contratoItemModel->criarItem($item);
+
+            if (!$resultadoItem['ok']) {
+                $db->transRollback();
+                $retorno['erro'] = 'Erro ao salvar um dos itens: ' . implode(', ', $resultadoItem['erros']);
+                return $this->response->setJSON($retorno);
+            }
+        }
+
+        // Recalcula os totais do contrato a partir dos itens inseridos
+        $contratoItemModel->atualizaTotaisContrato($contratoId);
+
+        if ($db->transStatus() === false) {
+            $db->transRollback();
+            $retorno['erro'] = 'Erro ao salvar o contrato. Tente novamente.';
+            return $this->response->setJSON($retorno);
+        }
+
+        $db->transCommit();
+
+        $retorno['id'] = $contratoId;
+
+        // Envio automático do contrato ao expositor (logo após a criação)
+        if ($enviarContrato) {
+            $service = new \App\Services\ContratoDocumentoService();
+            $resultadoEnvio = $service->gerarEEnviar($contratoId);
+
+            if ($resultadoEnvio['ok'] && $resultadoEnvio['email_enviado']) {
+                session()->setFlashdata('sucesso', 'Contrato criado e enviado ao expositor para assinatura!');
+            } elseif ($resultadoEnvio['ok']) {
+                // Documento gerado, mas e-mail falhou — contrato permanece válido
+                session()->setFlashdata('atencao', 'Contrato criado, mas o e-mail ao expositor falhou. Reenvie pela aba de documentos.');
+            } else {
+                // Não foi possível gerar/enviar — o contrato continua salvo
+                session()->setFlashdata('atencao', 'Contrato criado, mas não foi possível enviar o documento: ' . $resultadoEnvio['erro']);
+            }
+        } else {
+            session()->setFlashdata('sucesso', 'Contrato criado com sucesso!');
+        }
 
         return $this->response->setJSON($retorno);
     }
@@ -830,6 +883,23 @@ class Contratos extends BaseController
                 && !in_array($situacaoAnterior, ['cancelado', 'banido'])) {
                 $documentoModel = new \App\Models\ContratoDocumentoModel();
                 $documentoModel->cancelaPorContrato((int) $contrato->id);
+            }
+
+            // Auditoria da mudança de situação
+            if ($situacaoAnterior !== $contrato->situacao) {
+                $usuario = $this->usuarioLogado();
+                $auditoriaModel = new \App\Models\AuditoriaModel();
+                $auditoriaModel->skipValidation(true)->protect(false)->insert([
+                    'user_id'   => $usuario->id,
+                    'acao'      => 'Contrato: mudança de situação',
+                    'descricao' => sprintf(
+                        'Contrato %s: situação alterada de "%s" para "%s" por %s.',
+                        $contrato->codigo ?? '#' . $contrato->id,
+                        $situacaoAnterior,
+                        $contrato->situacao,
+                        $usuario->nome
+                    ),
+                ]);
             }
 
             $retorno['sucesso'] = 'Situação alterada com sucesso!';
@@ -1419,69 +1489,20 @@ class Contratos extends BaseController
             // Instancia o serviço do Asaas
             $asaasService = new \App\Services\AsaasService();
 
-            // Verifica se o expositor já tem customer_id no Asaas
-            $customerId = $expositor->asaas_customer_id;
+            // Garante o cliente no Asaas (cria se ainda não existir)
+            $resultadoCustomer = $asaasService->garantirCustomerExpositor($expositor);
 
-            if (empty($customerId)) {
-                // Prepara telefone (obrigatório no Asaas)
-                $telefone = preg_replace('/[^0-9]/', '', $expositor->telefone ?? '');
-                if (empty($telefone)) {
-                    $telefone = preg_replace('/[^0-9]/', '', $expositor->celular ?? '');
-                }
-                if (empty($telefone)) {
-                    $retorno['erro'] = 'O expositor precisa ter um telefone cadastrado para gerar cobrança.';
-                    return $this->response->setJSON($retorno);
-                }
+            if (!$resultadoCustomer['ok']) {
+                $retorno['erro'] = $resultadoCustomer['erro'];
+                return $this->response->setJSON($retorno);
+            }
 
-                // Prepara documento (obrigatório no Asaas)
-                $documento = preg_replace('/[^0-9]/', '', $expositor->documento);
-                if (empty($documento)) {
-                    $retorno['erro'] = 'O expositor precisa ter um CPF/CNPJ cadastrado.';
-                    return $this->response->setJSON($retorno);
-                }
+            $customerId = $resultadoCustomer['customer_id'];
 
-                // Prepara CEP (opcional mas recomendado)
-                $cep = preg_replace('/[^0-9]/', '', $expositor->cep ?? '');
-                
-                // Cria o customer no Asaas
-                $customerData = [
-                    'nome' => $expositor->nome,
-                    'email' => $expositor->email ?? '',
-                    'telefone' => $telefone,
-                    'cpf' => $documento,
-                    'cep' => $cep ?: '00000000', // CEP padrão se vazio
-                    'numero' => $expositor->numero ?: 'S/N',
-                ];
-
-                // Log para debug
-                log_message('debug', 'Asaas - Dados do customer: ' . json_encode($customerData));
-
-                $customerResponse = $asaasService->customers($customerData);
-
-                // Log da resposta
-                log_message('debug', 'Asaas - Resposta customer: ' . json_encode($customerResponse));
-
-                if (isset($customerResponse['id'])) {
-                    $customerId = $customerResponse['id'];
-                    
-                    // Salva o customer_id no expositor
-                    $expositor->asaas_customer_id = $customerId;
-                    $this->expositorModel->save($expositor);
-                } else {
-                    // Retorna erro detalhado
-                    $erroDetalhado = '';
-                    if (isset($customerResponse['errors']) && is_array($customerResponse['errors'])) {
-                        foreach ($customerResponse['errors'] as $err) {
-                            $erroDetalhado .= ($err['description'] ?? 'Erro') . '. ';
-                        }
-                    } else {
-                        $erroDetalhado = json_encode($customerResponse);
-                    }
-                    
-                    $retorno['erro'] = 'Erro ao criar cliente no Asaas: ' . $erroDetalhado;
-                    $retorno['debug'] = $customerData;
-                    return $this->response->setJSON($retorno);
-                }
+            // Se o cliente acabou de ser criado, persiste no expositor
+            if (!empty($resultadoCustomer['criado'])) {
+                $expositor->asaas_customer_id = $customerId;
+                $this->expositorModel->save($expositor);
             }
 
             // Prepara os dados da cobrança

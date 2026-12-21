@@ -13,7 +13,7 @@
     <hr>
 </p>
 <hr>
-<p><strong>Acesse:</strong><a href="https://mundodream.com.br"> sua área de membros</a> com o email <?= $cliente->email ?> para ter acesso ao seu pedido!</p>
+<p><strong>Acesse:</strong><a href="https://ingressos.dreamfest.com.br"> sua área de membros</a> com o email <?= $cliente->email ?> para ter acesso ao seu pedido!</p>
 <hr>
 <h3>Detalhes do evento:</h3>
 <p>

@@ -62,7 +62,7 @@ return $result ? $result->getResultArray() : [];
 
 ### 1️⃣ Acesse o dashboard:
 ```
-https://mundodream.com.br/admin-dashboard-vendas
+https://ingressos.dreamfest.com.br/admin-dashboard-vendas
 ```
 
 ### 2️⃣ Selecione dois eventos e clique em "Comparar"
@@ -146,7 +146,7 @@ As tabelas temporárias:
 Se quiser testar cada query separadamente:
 
 ```
-https://mundodream.com.br/admin-dashboard-vendas/test-queries?evento1_id=17&evento2_id=19
+https://ingressos.dreamfest.com.br/admin-dashboard-vendas/test-queries?evento1_id=17&evento2_id=19
 ```
 
 Deve retornar:

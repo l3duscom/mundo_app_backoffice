@@ -9,7 +9,7 @@ O erro só ocorre em produção porque o ambiente esconde os detalhes do erro.
 ### 1️⃣ Teste se a API básica funciona
 
 ```
-https://mundodream.com.br/admin-dashboard-vendas/test-api
+https://ingressos.dreamfest.com.br/admin-dashboard-vendas/test-api
 ```
 
 **Deve retornar:**
@@ -28,7 +28,7 @@ https://mundodream.com.br/admin-dashboard-vendas/test-api
 ### 2️⃣ Teste cada query SQL separadamente
 
 ```
-https://mundodream.com.br/admin-dashboard-vendas/test-queries?evento1_id=17&evento2_id=18
+https://ingressos.dreamfest.com.br/admin-dashboard-vendas/test-queries?evento1_id=17&evento2_id=18
 ```
 
 **Substitua 17 e 18 pelos IDs reais dos eventos que você quer comparar.**
@@ -78,7 +78,7 @@ Isso mostrará **exatamente** qual query está falhando e por quê! 🎯
 ### 3️⃣ Depois que identificar o erro, teste a API completa
 
 ```
-https://mundodream.com.br/admin-dashboard-vendas/dados-comparativos?evento1_id=17&evento2_id=18
+https://ingressos.dreamfest.com.br/admin-dashboard-vendas/dados-comparativos?evento1_id=17&evento2_id=18
 ```
 
 ---

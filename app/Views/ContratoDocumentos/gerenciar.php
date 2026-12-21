@@ -229,6 +229,32 @@
                                 </div>
                                 <?php endif; ?>
                                 
+                                <?php $envios = $envios_por_documento[$doc->id] ?? []; ?>
+                                <?php if (!empty($envios)): ?>
+                                <div class="timeline-item">
+                                    <small class="text-muted"><strong>Histórico de envios:</strong></small>
+                                    <ul class="list-unstyled mb-0 mt-1">
+                                        <?php foreach ($envios as $envio): ?>
+                                        <li>
+                                            <small>
+                                                <?php if ($envio->status === 'enviado'): ?>
+                                                    <i class="bx bx-check text-success"></i>
+                                                <?php else: ?>
+                                                    <i class="bx bx-x text-danger"></i>
+                                                <?php endif; ?>
+                                                <?php echo date('d/m/Y H:i', strtotime($envio->created_at)); ?>
+                                                — <?php echo esc(ucfirst($envio->tipo)); ?>
+                                                para <?php echo esc($envio->destinatario); ?>
+                                                <?php if ($envio->status === 'falhou'): ?>
+                                                    <span class="text-danger">(falhou)</span>
+                                                <?php endif; ?>
+                                            </small>
+                                        </li>
+                                        <?php endforeach; ?>
+                                    </ul>
+                                </div>
+                                <?php endif; ?>
+
                                 <?php if ($doc->data_assinatura): ?>
                                 <div class="timeline-item completed">
                                     <small><strong>Assinado por:</strong> <?php echo esc($doc->assinado_por); ?> (<?php echo esc($doc->documento_assinante); ?>)</small>
@@ -264,6 +290,9 @@
                                 <?php if ($doc->status === 'pendente_assinatura'): ?>
                                 <button type="button" class="btn btn-sm btn-info btn-copiar-link" data-url="<?php echo $doc->getUrlAssinatura(); ?>">
                                     <i class="bx bx-link me-1"></i>Copiar Link
+                                </button>
+                                <button type="button" class="btn btn-sm btn-warning btn-reenviar-doc" data-id="<?php echo $doc->id; ?>">
+                                    <i class="bx bx-mail-send me-1"></i>Reenviar
                                 </button>
                                 <?php endif; ?>
                                 
@@ -406,6 +435,38 @@ $(document).ready(function() {
         input.select();
         navigator.clipboard.writeText(input.val()).then(function() {
             alert('Link copiado!');
+        });
+    });
+
+    // Reenviar documento ao expositor
+    $('.btn-reenviar-doc').on('click', function() {
+        if (!confirm('Reenviar o contrato ao expositor por e-mail?')) return;
+
+        var btn = $(this);
+        var id = btn.data('id');
+
+        btn.prop('disabled', true);
+
+        $.ajax({
+            type: 'POST',
+            url: '<?php echo site_url('contratodocumentos/reenviar'); ?>',
+            data: { id: id, [csrfName]: csrfToken },
+            dataType: 'json',
+            success: function(response) {
+                if (response.token) csrfToken = response.token;
+
+                if (response.sucesso) {
+                    alert(response.sucesso);
+                    location.reload();
+                } else {
+                    alert(response.erro || 'Erro ao reenviar');
+                    btn.prop('disabled', false);
+                }
+            },
+            error: function() {
+                alert('Erro ao processar');
+                btn.prop('disabled', false);
+            }
         });
     });
 

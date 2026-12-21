@@ -83,6 +83,68 @@ class AsaasService
         }
     }
 
+    /**
+     * Garante que o expositor tenha um cliente (customer) no Asaas.
+     * Se já existir asaas_customer_id, retorna-o. Caso contrário, valida os
+     * dados obrigatórios e cria o cliente no Asaas.
+     *
+     * NÃO persiste o asaas_customer_id no expositor — o chamador decide salvar
+     * (usando a flag 'criado' do retorno).
+     *
+     * @param object $expositor Entidade/objeto do expositor
+     * @return array ['ok'=>bool, 'customer_id'=>string|null, 'criado'=>bool, 'erro'=>string|null]
+     */
+    public function garantirCustomerExpositor($expositor): array
+    {
+        if (!empty($expositor->asaas_customer_id)) {
+            return ['ok' => true, 'customer_id' => $expositor->asaas_customer_id, 'criado' => false, 'erro' => null];
+        }
+
+        // Telefone (obrigatório no Asaas) — usa telefone ou celular
+        $telefone = preg_replace('/[^0-9]/', '', $expositor->telefone ?? '');
+        if (empty($telefone)) {
+            $telefone = preg_replace('/[^0-9]/', '', $expositor->celular ?? '');
+        }
+        if (empty($telefone)) {
+            return ['ok' => false, 'customer_id' => null, 'criado' => false, 'erro' => 'O expositor precisa ter um telefone cadastrado para gerar cobrança.'];
+        }
+
+        // Documento (obrigatório no Asaas)
+        $documento = preg_replace('/[^0-9]/', '', $expositor->documento ?? '');
+        if (empty($documento)) {
+            return ['ok' => false, 'customer_id' => null, 'criado' => false, 'erro' => 'O expositor precisa ter um CPF/CNPJ cadastrado.'];
+        }
+
+        $cep = preg_replace('/[^0-9]/', '', $expositor->cep ?? '');
+
+        $customerData = [
+            'nome'     => $expositor->nome,
+            'email'    => $expositor->email ?? '',
+            'telefone' => $telefone,
+            'cpf'      => $documento,
+            'cep'      => $cep ?: '00000000',
+            'numero'   => $expositor->numero ?: 'S/N',
+        ];
+
+        $resposta = $this->customers($customerData);
+
+        if (isset($resposta['id'])) {
+            return ['ok' => true, 'customer_id' => $resposta['id'], 'criado' => true, 'erro' => null];
+        }
+
+        // Monta erro amigável
+        $erro = '';
+        if (isset($resposta['errors']) && is_array($resposta['errors'])) {
+            foreach ($resposta['errors'] as $err) {
+                $erro .= ($err['description'] ?? 'Erro') . '. ';
+            }
+        } else {
+            $erro = 'Resposta inesperada do Asaas ao criar cliente.';
+        }
+
+        return ['ok' => false, 'customer_id' => null, 'criado' => false, 'erro' => 'Erro ao criar cliente no Asaas: ' . $erro];
+    }
+
     public function payments($post)
     {
 

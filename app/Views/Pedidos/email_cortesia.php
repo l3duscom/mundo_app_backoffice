@@ -3,7 +3,7 @@
 <p>Seus ingressos CORTESIA Já estão disponíveis!</p>
 
 <p>Estamos muito felizes em contar com você no evento geek mais mágico do sul do Brasil!</p>
-<p><strong>Acesse:</strong><a href="https://mundodream.com.br"> sua área de membros</a> com o email <?= $cliente->email ?> para ter acesso aos seus ingressos!</p>
+<p><strong>Acesse:</strong><a href="https://ingressos.dreamfest.com.br"> sua área de membros</a> com o email <?= $cliente->email ?> para ter acesso aos seus ingressos!</p>
 <hr>
 
 <?php if (!empty($orderBumps)): ?>
@@ -36,7 +36,7 @@
         </td>
     </tr>
 </table>
-<p style="font-size: 12px; color: #6b7280;">Seus produtos ficam disponíveis em <a href="https://mundodream.com.br/console/dashboard">sua área de membros</a>, na aba "Meus Produtos".</p>
+<p style="font-size: 12px; color: #6b7280;">Seus produtos ficam disponíveis em <a href="https://ingressos.dreamfest.com.br/console/dashboard">sua área de membros</a>, na aba "Meus Produtos".</p>
 <?php endif; ?>
 
 <hr>

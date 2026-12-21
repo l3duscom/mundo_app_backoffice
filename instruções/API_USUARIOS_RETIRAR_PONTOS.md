@@ -235,7 +235,7 @@ Se qualquer etapa falhar durante a retirada:
 
 **Request:**
 ```bash
-curl -X POST https://mundodream.com.br/api/usuarios/retirar-pontos \
+curl -X POST https://ingressos.dreamfest.com.br/api/usuarios/retirar-pontos \
   -H "Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGc..." \
   -H "Content-Type: application/json" \
   -d '{
@@ -266,7 +266,7 @@ curl -X POST https://mundodream.com.br/api/usuarios/retirar-pontos \
 
 **Request:**
 ```bash
-curl -X GET https://mundodream.com.br/api/usuarios/saldo/123 \
+curl -X GET https://ingressos.dreamfest.com.br/api/usuarios/saldo/123 \
   -H "Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGc..."
 ```
 
@@ -287,7 +287,7 @@ curl -X GET https://mundodream.com.br/api/usuarios/saldo/123 \
 
 **Request:**
 ```bash
-curl -X POST https://mundodream.com.br/api/usuarios/retirar-pontos \
+curl -X POST https://ingressos.dreamfest.com.br/api/usuarios/retirar-pontos \
   -H "Authorization: Bearer eyJ0eXAiOiJKV1QiLCJhbGc..." \
   -H "Content-Type: application/json" \
   -d '{

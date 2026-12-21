@@ -51,6 +51,19 @@ class ContratoDocumentoModel extends Model
     ];
 
     /**
+     * Mensagem amigável do último erro ocorrido em gerarDocumento().
+     */
+    protected $ultimoErro = null;
+
+    /**
+     * Retorna a mensagem amigável do último erro de geração de documento.
+     */
+    public function getUltimoErro(): ?string
+    {
+        return $this->ultimoErro;
+    }
+
+    /**
      * Busca documentos por contrato
      */
     public function buscaPorContrato(int $contratoId): array
@@ -116,6 +129,7 @@ class ContratoDocumentoModel extends Model
      */
     public function gerarDocumento(int $contratoId, int $modeloId = null): ?int
     {
+        $this->ultimoErro = null;
         try {
             $contratoModel = new \App\Models\ContratoModel();
             $expositorModel = new \App\Models\ExpositorModel();
@@ -125,12 +139,14 @@ class ContratoDocumentoModel extends Model
 
             $contrato = $contratoModel->find($contratoId);
             if (!$contrato) {
+                $this->ultimoErro = 'Contrato não encontrado.';
                 log_message('error', 'gerarDocumento: Contrato não encontrado - ID: ' . $contratoId);
                 return null;
             }
 
             $expositor = $expositorModel->find($contrato->expositor_id);
             if (!$expositor) {
+                $this->ultimoErro = 'Expositor não encontrado para este contrato.';
                 log_message('error', 'gerarDocumento: Expositor não encontrado - ID: ' . $contrato->expositor_id);
                 return null;
             }
@@ -146,6 +162,7 @@ class ContratoDocumentoModel extends Model
             }
 
             if (!$modelo) {
+                $this->ultimoErro = 'Nenhum modelo de documento foi encontrado para o tipo dos itens deste contrato. Configure um modelo em Contratos → Modelos de Documento.';
                 log_message('error', 'gerarDocumento: Modelo não encontrado para o contrato ' . $contratoId);
                 return null;
             }
@@ -257,10 +274,12 @@ class ContratoDocumentoModel extends Model
             return $this->getInsertID();
         }
 
+        $this->ultimoErro = 'Erro ao salvar o documento: ' . implode(', ', $this->errors());
         log_message('error', 'gerarDocumento: Erro ao salvar documento - Erros: ' . json_encode($this->errors()));
         return null;
-        
+
         } catch (\Exception $e) {
+            $this->ultimoErro = 'Erro interno ao gerar o documento.';
             log_message('error', 'gerarDocumento: Exceção - ' . $e->getMessage() . ' - ' . $e->getTraceAsString());
             return null;
         }

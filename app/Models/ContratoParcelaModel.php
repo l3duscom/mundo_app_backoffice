@@ -24,6 +24,8 @@ class ContratoParcelaModel extends Model
         'forma_pagamento',
         'observacoes',
         'synced_at',
+        'ultimo_lembrete_em',
+        'qtd_lembretes',
     ];
 
     // Dates

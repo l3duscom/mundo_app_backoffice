@@ -46,12 +46,12 @@ $item->unit_price = (float)$_SESSION['total'];
 $preference->items = array($item);
 
 $preference->back_urls = array(
-    "success" => 'https://mundodream.com.br/checkout/success',
-    "failure" => 'https://mundodream.com.br/checkout/failure',
-    "pending" => 'https://mundodream.com.br/checkout/pending'
+    "success" => 'https://ingressos.dreamfest.com.br/checkout/success',
+    "failure" => 'https://ingressos.dreamfest.com.br/checkout/failure',
+    "pending" => 'https://ingressos.dreamfest.com.br/checkout/pending'
 );
 
-$preference->notification_url = 'https://mundodream.com.br/cronml.php';
+$preference->notification_url = 'https://ingressos.dreamfest.com.br/cronml.php';
 $preference->external_reference = 'codigoproduto';
 $preference->save();
 
