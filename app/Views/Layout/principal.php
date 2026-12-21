@@ -280,6 +280,13 @@
                         </a>
                     </li>
                     <li>
+                        <a href="<?php echo site_url('/emails-expositores'); ?>">
+                            <div class="parent-icon"><i class="bx bx-envelope"></i>
+                            </div>
+                            <div class="menu-title">E-mails em massa</div>
+                        </a>
+                    </li>
+                    <li>
                         <a href="<?php echo site_url('/pipeline'); ?>">
                             <div class="parent-icon"><i class="bx bx-git-branch"></i>
                             </div>

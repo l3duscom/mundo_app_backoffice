@@ -217,6 +217,13 @@ $routes->group('itenscatalogo', function ($routes) {
     $routes->get('desfazerexclusao/(:num)', 'ItensCatalogo::desfazerExclusao/$1');
 });
 // ========================================
+// Rotas para E-mails em massa de expositores
+$routes->group('emails-expositores', function ($routes) {
+    $routes->get('/', 'EmailsExpositores::index');
+    $routes->post('contar', 'EmailsExpositores::contar');
+    $routes->post('enviar', 'EmailsExpositores::enviar');
+});
+
 // Rotas para Itens do Contrato
 // ========================================
 $routes->group('contratoitens', function ($routes) {
